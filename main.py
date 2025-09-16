@@ -1,11 +1,19 @@
 from src.agent.graph import create_agent_graph
 from src.agent.state import AgentState
+from src.tools.file_manager import file_manager
 
 def main():
     """Main entry point for the agent."""
     
     print("🚀 Starting Spec-Driven Code Generation Agent (Phase 3)")
     print("=" * 60)
+    
+    # Clean previous generated projects to ensure fresh runs
+    print("🧹 Cleaning previous generated projects...")
+    if file_manager.clean_output_directory():
+        print("✅ Previous projects cleaned successfully")
+    else:
+        print("⚠️ Warning: Could not clean all previous projects")
     
     # Create the graph
     app = create_agent_graph()

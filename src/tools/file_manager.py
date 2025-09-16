@@ -72,6 +72,26 @@ class FileManager:
         
         return issues
     
+    def clean_output_directory(self) -> bool:
+        """Clean the entire output directory of all generated projects."""
+        try:
+            import shutil
+            if self.output_dir.exists():
+                # Remove all contents but keep the directory
+                for item in self.output_dir.iterdir():
+                    if item.is_dir():
+                        shutil.rmtree(item)
+                        logger.info(f"Removed directory: {item}")
+                    else:
+                        item.unlink()
+                        logger.info(f"Removed file: {item}")
+                logger.info(f"Cleaned output directory: {self.output_dir}")
+                return True
+            return True
+        except Exception as e:
+            logger.error(f"Failed to clean output directory: {e}")
+            return False
+
     @staticmethod
     def sanitize_name(name: str) -> str:
         """Sanitize project name for use as directory name."""
