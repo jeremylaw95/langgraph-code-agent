@@ -12,8 +12,8 @@ def main():
     
     # Test with focused examples
     test_cases = [
-        "Create a simple calculator function that can add and subtract numbers"
-        "Build a basic todo list application",
+        "Create a simple calculator function that can add and subtract numbers",
+        "Build a basic todo list application"
     ]
     
     for i, description in enumerate(test_cases, 1):
