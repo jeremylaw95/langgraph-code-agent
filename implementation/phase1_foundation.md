@@ -1,0 +1,342 @@
+# Phase 1: Foundation Setup
+
+**Estimated Time: 30-45 minutes**
+
+## Overview
+This phase establishes the basic project structure, dependencies, and core LangGraph foundation. By the end of this phase, you'll have a working LangGraph that compiles and can execute a basic workflow.
+
+## Tasks to Complete
+
+### 1. Setup Python Environment (10 minutes)
+
+```bash
+# Create virtual environment
+python -m venv venv
+
+# Activate virtual environment
+# Windows:
+venv\Scripts\activate
+# Mac/Linux:
+source venv/bin/activate
+
+# Install core dependencies
+pip install langgraph langchain openai anthropic python-dotenv
+```
+
+### 2. Project Structure Setup (5 minutes)
+
+Create the following directory structure:
+```
+jeremylaw95/
+├── src/
+│   ├── __init__.py
+│   ├── agent/
+│   │   ├── __init__.py
+│   │   ├── state.py          # AgentState definition
+│   │   ├── graph.py          # LangGraph setup
+│   │   └── nodes.py          # Node implementations
+│   ├── tools/
+│   │   ├── __init__.py
+│   │   ├── llm_interface.py  # LLM API wrapper
+│   │   └── file_manager.py   # File operations
+│   └── utils/
+│       ├── __init__.py
+│       └── config.py         # Configuration management
+├── tests/
+│   └── __init__.py
+├── examples/
+│   └── sample_inputs.md
+├── requirements.txt
+├── .env.example
+└── main.py
+```
+
+### 3. Environment Configuration (5 minutes)
+
+Create `.env.example`:
+```env
+# LLM API Configuration
+OPENAI_BASE_URL=https://llms.tessl.io
+OPENAI_API_KEY=your_api_key_here
+ANTHROPIC_BASE_URL=https://llms.tessl.io
+ANTHROPIC_API_KEY=your_api_key_here
+
+# Default Models
+DEFAULT_MODEL=evals-anthropic/claude-3-5-sonnet-20241022
+FAST_MODEL=evals-anthropic/claude-3-5-haiku-20241022
+
+# Agent Configuration
+MAX_ITERATIONS=3
+DEFAULT_TECH_STACK=python
+```
+
+Create `.env` file with your actual API key:
+```env
+# Copy .env.example and add your real API key
+OPENAI_BASE_URL=https://llms.tessl.io
+OPENAI_API_KEY=your_actual_key_here
+ANTHROPIC_BASE_URL=https://llms.tessl.io
+ANTHROPIC_API_KEY=your_actual_key_here
+
+DEFAULT_MODEL=evals-anthropic/claude-3-5-sonnet-20241022
+FAST_MODEL=evals-anthropic/claude-3-5-haiku-20241022
+MAX_ITERATIONS=3
+DEFAULT_TECH_STACK=python
+```
+
+### 4. Core State Definition (10 minutes)
+
+**File: `src/agent/state.py`**
+```python
+from typing import TypedDict, List, Dict, Optional
+
+class AgentState(TypedDict):
+    # Input
+    user_description: str
+    
+    # Planning
+    project_plan: Optional[str]
+    tech_stack: Optional[str]
+    
+    # Specification
+    specification: Optional[str]
+    spec_approved: bool
+    
+    # Code Generation
+    file_structure: Optional[Dict[str, str]]  # filepath -> content
+    dependencies: Optional[str]  # package.json, requirements.txt, etc.
+    
+    # Testing & Validation
+    test_results: Optional[str]
+    test_passed: bool
+    
+    # Control Flow
+    iteration_count: int
+    max_iterations: int
+    current_status: str  # "planning", "generating", "testing", "complete", "failed"
+    error_messages: List[str]
+```
+
+### 5. Basic Graph Structure (10 minutes)
+
+**File: `src/agent/graph.py`**
+```python
+from langgraph.graph import StateGraph, END
+from .state import AgentState
+from .nodes import (
+    parse_requirements_node,
+    generate_spec_node,
+    placeholder_end_node
+)
+
+def create_agent_graph():
+    """Create the LangGraph workflow."""
+    
+    # Initialize the graph
+    workflow = StateGraph(AgentState)
+    
+    # Add nodes (start with just a few for Phase 1)
+    workflow.add_node("parse_requirements", parse_requirements_node)
+    workflow.add_node("generate_spec", generate_spec_node)
+    workflow.add_node("end", placeholder_end_node)
+    
+    # Add edges (simple linear flow for now)
+    workflow.add_edge("parse_requirements", "generate_spec")
+    workflow.add_edge("generate_spec", "end")
+    workflow.add_edge("end", END)
+    
+    # Set entry point
+    workflow.set_entry_point("parse_requirements")
+    
+    return workflow.compile()
+```
+
+### 6. Basic Node Implementations (15 minutes)
+
+**File: `src/agent/nodes.py`**
+```python
+from .state import AgentState
+
+def parse_requirements_node(state: AgentState) -> AgentState:
+    """Parse user requirements and determine tech stack."""
+    print(f"Parsing requirements: {state['user_description']}")
+    
+    # For Phase 1, just add placeholder logic
+    state["project_plan"] = f"Plan for: {state['user_description']}"
+    state["tech_stack"] = "python"  # Default for now
+    state["current_status"] = "planning"
+    
+    return state
+
+def generate_spec_node(state: AgentState) -> AgentState:
+    """Generate technical specification."""
+    print(f"Generating spec for: {state['project_plan']}")
+    
+    # Placeholder specification
+    state["specification"] = f"""
+# Technical Specification
+
+## Project: {state['user_description']}
+
+## Tech Stack: {state['tech_stack']}
+
+## Overview
+This specification will be generated by LLM in later phases.
+
+## Files to Create
+- main.py
+- README.md
+- requirements.txt
+"""
+    state["spec_approved"] = True
+    state["current_status"] = "spec_complete"
+    
+    return state
+
+def placeholder_end_node(state: AgentState) -> AgentState:
+    """Placeholder end node for Phase 1."""
+    print("Phase 1 Complete!")
+    state["current_status"] = "phase1_complete"
+    return state
+```
+
+### 7. Configuration Management (5 minutes)
+
+**File: `src/utils/config.py`**
+```python
+import os
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
+
+class Config:
+    # API Configuration
+    OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://llms.tessl.io")
+    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+    ANTHROPIC_BASE_URL = os.getenv("ANTHROPIC_BASE_URL", "https://llms.tessl.io")
+    ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
+    
+    # Model Configuration
+    DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "evals-anthropic/claude-3-5-sonnet-20241022")
+    FAST_MODEL = os.getenv("FAST_MODEL", "evals-anthropic/claude-3-5-haiku-20241022")
+    
+    # Agent Configuration
+    MAX_ITERATIONS = int(os.getenv("MAX_ITERATIONS", "3"))
+    DEFAULT_TECH_STACK = os.getenv("DEFAULT_TECH_STACK", "python")
+
+config = Config()
+```
+
+### 8. Main Entry Point (5 minutes)
+
+**File: `main.py`**
+```python
+from src.agent.graph import create_agent_graph
+from src.agent.state import AgentState
+
+def main():
+    """Main entry point for the agent."""
+    
+    # Create the graph
+    app = create_agent_graph()
+    
+    # Test with simple input
+    initial_state = AgentState(
+        user_description="Create a simple calculator function that can add and subtract numbers",
+        project_plan=None,
+        tech_stack=None,
+        specification=None,
+        spec_approved=False,
+        file_structure=None,
+        dependencies=None,
+        test_results=None,
+        test_passed=False,
+        iteration_count=0,
+        max_iterations=3,
+        current_status="starting",
+        error_messages=[]
+    )
+    
+    # Run the workflow
+    print("Starting Phase 1 test...")
+    result = app.invoke(initial_state)
+    
+    print("\n=== Phase 1 Results ===")
+    print(f"Status: {result['current_status']}")
+    print(f"Tech Stack: {result['tech_stack']}")
+    print(f"Specification:\n{result['specification']}")
+
+if __name__ == "__main__":
+    main()
+```
+
+### 9. Requirements File
+
+**File: `requirements.txt`**
+```
+langgraph>=0.0.55
+langchain>=0.1.0
+openai>=1.0.0
+anthropic>=0.18.0
+python-dotenv>=1.0.0
+```
+
+## Testing Phase 1
+
+1. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. **Set up environment:**
+   - Copy `.env.example` to `.env`
+   - Add your actual API key to `.env`
+
+3. **Run the basic workflow:**
+   ```bash
+   python main.py
+   ```
+
+4. **Expected output:**
+   ```
+   Starting Phase 1 test...
+   Parsing requirements: Create a simple calculator function that can add and subtract numbers
+   Generating spec for: Plan for: Create a simple calculator function that can add and subtract numbers
+   Phase 1 Complete!
+
+   === Phase 1 Results ===
+   Status: phase1_complete
+   Tech Stack: python
+   Specification:
+   # Technical Specification
+   ...
+   ```
+
+## Success Criteria
+
+✅ **Virtual environment created and activated**  
+✅ **All dependencies installed without errors**  
+✅ **Project structure created with all required files**  
+✅ **Environment variables configured**  
+✅ **LangGraph compiles successfully**  
+✅ **Basic workflow executes from start to end**  
+✅ **State is properly passed between nodes**  
+✅ **Test input produces expected output structure**
+
+## Troubleshooting
+
+### Common Issues:
+
+1. **Import errors**: Make sure you're in the project root and virtual environment is activated
+2. **Missing API key**: Check that `.env` file exists and has the correct key
+3. **Graph compilation errors**: Verify all node functions are properly imported
+4. **State type errors**: Ensure AgentState TypedDict is properly defined
+
+## Next Steps
+
+Once Phase 1 is complete and all tests pass, you're ready for **Phase 2: Core Nodes** where we'll implement actual LLM integration and more sophisticated node logic.
+
+---
+
+**Need help?** If you encounter any issues during Phase 1 setup, stop here and let's debug together before moving forward!
