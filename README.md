@@ -60,6 +60,7 @@ This ensures all code is generated **from** specifications, not ad-hoc.
 - JSON parsing failures: Solved with fallback strategy
 - Code truncation: Balanced prompt detail vs. token limits
 - Tech stack mismatches: Added validation between planning and implementation
+- Complex inputs likely to generate incomplete code
 
 **Success Patterns:**
 - Specification quality directly correlates with code quality

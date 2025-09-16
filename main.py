@@ -21,7 +21,9 @@ def main():
     # Test with focused examples
     test_cases = [
         "Create a simple calculator function that can add and subtract numbers",
-        "Build a basic todo list application"
+        "Build a basic todo list application",
+        "Create a text processing utility that reads files, counts word frequencies, and generates reports. The program should accept a directory path, process all .txt files, and output statistics including total words, unique words, most frequent words, and save results to a CSV file.",
+        "Build a program that fetches data from a public REST API (like JSONPlaceholder or a weather API), processes the JSON responses, and generates summary reports. Include features for caching responses, handling API rate limits, and exporting data in multiple formats (JSON, CSV). Add configuration options for different endpoints and parameters."
     ]
     
     for i, description in enumerate(test_cases, 1):
