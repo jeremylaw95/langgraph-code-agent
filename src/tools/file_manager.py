@@ -1,6 +1,4 @@
 # File operations - placeholder for Phase 1
-import os
-import json
 from pathlib import Path
 from typing import Dict, List, Optional
 from ..utils.logger import logger

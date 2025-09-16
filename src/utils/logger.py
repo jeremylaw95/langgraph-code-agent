@@ -1,6 +1,5 @@
 import logging
 import sys
-from datetime import datetime
 
 def setup_logger(name: str = "agent", level: str = "INFO") -> logging.Logger:
     """Set up logging for the agent."""

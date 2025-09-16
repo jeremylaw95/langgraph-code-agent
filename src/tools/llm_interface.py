@@ -1,7 +1,7 @@
 # LLM API wrapper - placeholder for Phase 1
 import openai
 import anthropic
-from typing import Optional, Dict, Any
+from typing import Optional
 from ..utils.config import config
 
 class LLMInterface:

@@ -73,7 +73,6 @@ def generate_spec_node(state: AgentState) -> AgentState:
         )
         
         state["specification"] = specification
-        state["spec_approved"] = False  # Will be reviewed in next phase
         state["current_status"] = "spec_generated"
         
         print(f"✅ Specification generated ({len(specification)} characters)")

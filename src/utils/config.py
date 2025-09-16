@@ -17,10 +17,6 @@ class Config:
     
     # Agent Configuration
     MAX_ITERATIONS = int(os.getenv("MAX_ITERATIONS", "3"))
-    DEFAULT_TECH_STACK = os.getenv("DEFAULT_TECH_STACK", "python")
-    
-    # Logging
-    LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
     
     def validate(self):
         """Validate configuration."""

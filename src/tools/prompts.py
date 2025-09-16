@@ -98,39 +98,6 @@ project/
 Make the specification detailed enough that a developer could implement the project without additional clarification.
 """
 
-def get_review_prompt(specification: str, user_description: str) -> str:
-    """Generate prompt for reviewing specification quality."""
-    return f"""
-You are a senior technical reviewer. Review the following technical specification for completeness and quality.
-
-Original Request: "{user_description}"
-
-Technical Specification:
-{specification}
-
-Evaluate the specification on these criteria:
-
-## Review Checklist
-1. **Completeness**: Does it cover all aspects of the original request?
-2. **Clarity**: Is it clear and unambiguous?
-3. **Technical Accuracy**: Are the technical choices appropriate?
-4. **Implementability**: Can a developer follow this to build the project?
-5. **Testing Coverage**: Is the testing approach adequate?
-
-## Review Result
-Rate the specification: [APPROVED/NEEDS_REVISION]
-
-## Issues Found (if any)
-- [List any problems or gaps]
-
-## Recommendations
-- [Suggest improvements]
-
-## Verdict
-[Provide final recommendation: APPROVED or NEEDS_REVISION with reasons]
-
-Be thorough but fair in your review. Only approve specifications that are truly ready for implementation.
-"""
 
 def get_code_generation_prompt(specification: str, tech_stack: str) -> str:
     """Generate prompt for creating project files from specification."""
@@ -261,37 +228,4 @@ Return a JSON object with test files:
 Focus on creating thorough, realistic tests that would catch actual bugs.
 """
 
-def get_documentation_prompt(file_structure: dict, specification: str) -> str:
-    """Generate prompt for creating comprehensive documentation."""
-    return f"""
-You are a technical writer creating comprehensive documentation for a software project.
-
-Original Specification:
-{specification}
-
-Generated Files:
-{list(file_structure.keys())}
-
-Create additional documentation files:
-
-## Required Documentation
-1. **API Documentation** - If the project has APIs or public functions
-2. **Architecture Overview** - How the components work together
-3. **Development Guide** - How to contribute to the project
-4. **Deployment Guide** - How to deploy/distribute the project
-5. **Troubleshooting Guide** - Common issues and solutions
-
-## Output Format
-Return a JSON object with documentation files:
-```json
-{{
-    "docs/API.md": "API documentation",
-    "docs/ARCHITECTURE.md": "Architecture overview",
-    "CONTRIBUTING.md": "Development guide",
-    "DEPLOYMENT.md": "Deployment instructions"
-}}
-```
-
-Make the documentation practical and useful for developers who will use or maintain this project.
-"""
 

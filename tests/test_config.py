@@ -19,8 +19,6 @@ class TestConfig:
         assert hasattr(test_config, 'DEFAULT_MODEL')
         assert hasattr(test_config, 'FAST_MODEL')
         assert hasattr(test_config, 'MAX_ITERATIONS')
-        assert hasattr(test_config, 'DEFAULT_TECH_STACK')
-        assert hasattr(test_config, 'LOG_LEVEL')
         assert hasattr(test_config, 'validate')
     
     def test_config_max_iterations_is_int(self):
@@ -37,8 +35,6 @@ class TestConfig:
         assert test_config.ANTHROPIC_BASE_URL is not None
         assert test_config.DEFAULT_MODEL is not None
         assert test_config.FAST_MODEL is not None
-        assert test_config.DEFAULT_TECH_STACK is not None
-        assert test_config.LOG_LEVEL is not None
     
     def test_validate_with_no_api_keys(self):
         """Test validation when no API keys are set."""

@@ -1,11 +1,10 @@
 """Unit tests for the project validator module."""
 
-import json
 import tempfile
 import pytest
 from pathlib import Path
 from unittest.mock import patch, Mock
-from src.tools.validator import ProjectValidator, validator
+from src.tools.validator import ProjectValidator
 
 
 class TestProjectValidator:
@@ -33,10 +32,9 @@ class TestProjectValidator:
         return project_path
     
     def test_validator_initialization(self):
-        """Test ProjectValidator initialization and global instance."""
+        """Test ProjectValidator initialization."""
         assert hasattr(self.validator, 'validate_project')
         assert hasattr(self.validator, 'run_tests')
-        assert isinstance(validator, ProjectValidator)
     
     def test_validate_project_nonexistent_directory(self):
         """Test validation of non-existent project directory."""

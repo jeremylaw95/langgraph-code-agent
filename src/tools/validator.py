@@ -4,7 +4,7 @@ import ast
 import json
 import subprocess
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, Tuple
 from ..utils.logger import logger
 
 class ProjectValidator:
@@ -97,6 +97,3 @@ class ProjectValidator:
             return False, "Tests timed out"
         except Exception as e:
             return False, f"Test execution failed: {e}"
-
-# Global instance
-validator = ProjectValidator()
